@@ -1,0 +1,347 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA0000000000000000000040 /* HumToPianoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000020 /* HumToPianoApp.swift */; };
+		AA0000000000000000000041 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* ContentView.swift */; };
+		AA0000000000000000000042 /* AppViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000022 /* AppViewModel.swift */; };
+		AA0000000000000000000043 /* PitchDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000023 /* PitchDetector.swift */; };
+		AA0000000000000000000044 /* PianoSynth.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000024 /* PianoSynth.swift */; };
+		AA0000000000000000000045 /* PianoKeyboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000025 /* PianoKeyboardView.swift */; };
+		AA0000000000000000000046 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000026 /* Models.swift */; };
+		AA0000000000000000000047 /* MIDIExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000027 /* MIDIExporter.swift */; };
+		AA0000000000000000000048 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000028 /* ShareSheet.swift */; };
+		AA0000000000000000000049 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000029 /* Assets.xcassets */; };
+		AA0000000000000000000050 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000031 /* LaunchScreen.storyboard */; };
+		AA0000000000000000000051 /* Arrangement.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002A /* Arrangement.swift */; };
+		AA0000000000000000000052 /* BandSynth.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002B /* BandSynth.swift */; };
+		AA0000000000000000000053 /* MLPitchEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002C /* MLPitchEngine.swift */; };
+		AA0000000000000000000054 /* MelodyCorrection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002D /* MelodyCorrection.swift */; };
+		AA0000000000000000000057 /* SwiftF0Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000002F /* SwiftF0Model.swift */; };
+		AA0000000000000000000058 /* KeyTranspose.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000033 /* KeyTranspose.swift */; };
+		AA0000000000000000000059 /* SongImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000034 /* SongImport.swift */; };
+		AA0000000000000000000060 /* SongImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000035 /* SongImportView.swift */; };
+		AA0000000000000000000061 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000036 /* HomeView.swift */; };
+		AA0000000000000000000062 /* GuitarChords.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000037 /* GuitarChords.swift */; };
+		AA0000000000000000000063 /* ChordDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000038 /* ChordDetector.swift */; };
+		AA0000000000000000000064 /* ChordDiagramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000039 /* ChordDiagramView.swift */; };
+		AA0000000000000000000065 /* ChordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000066 /* ChordsView.swift */; };
+		AA0000000000000000000068 /* HumSegmentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000067 /* HumSegmentation.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA0000000000000000000015 /* HumToPiano.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HumToPiano.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000020 /* HumToPianoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HumToPianoApp.swift; sourceTree = "<group>"; };
+		AA0000000000000000000021 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000022 /* AppViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewModel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000023 /* PitchDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PitchDetector.swift; sourceTree = "<group>"; };
+		AA0000000000000000000024 /* PianoSynth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoSynth.swift; sourceTree = "<group>"; };
+		AA0000000000000000000025 /* PianoKeyboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoKeyboardView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000026 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		AA0000000000000000000027 /* MIDIExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIExporter.swift; sourceTree = "<group>"; };
+		AA0000000000000000000028 /* ShareSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSheet.swift; sourceTree = "<group>"; };
+		AA0000000000000000000029 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA000000000000000000002A /* Arrangement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Arrangement.swift; sourceTree = "<group>"; };
+		AA000000000000000000002B /* BandSynth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandSynth.swift; sourceTree = "<group>"; };
+		AA000000000000000000002C /* MLPitchEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MLPitchEngine.swift; sourceTree = "<group>"; };
+		AA000000000000000000002D /* MelodyCorrection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MelodyCorrection.swift; sourceTree = "<group>"; };
+		AA000000000000000000002F /* SwiftF0Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftF0Model.swift; sourceTree = "<group>"; };
+		AA0000000000000000000030 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000000031 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		AA0000000000000000000032 /* LICENSES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSES.txt; sourceTree = "<group>"; };
+		AA0000000000000000000033 /* KeyTranspose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyTranspose.swift; sourceTree = "<group>"; };
+		AA0000000000000000000034 /* SongImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongImport.swift; sourceTree = "<group>"; };
+		AA0000000000000000000035 /* SongImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongImportView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000036 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000037 /* GuitarChords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuitarChords.swift; sourceTree = "<group>"; };
+		AA0000000000000000000038 /* ChordDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordDetector.swift; sourceTree = "<group>"; };
+		AA0000000000000000000039 /* ChordDiagramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordDiagramView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000066 /* ChordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChordsView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000067 /* HumSegmentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HumSegmentation.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0000000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000003 /* HumToPiano */,
+				AA0000000000000000000032 /* LICENSES.txt */,
+				AA0000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000003 /* HumToPiano */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000020 /* HumToPianoApp.swift */,
+				AA0000000000000000000021 /* ContentView.swift */,
+				AA0000000000000000000022 /* AppViewModel.swift */,
+				AA0000000000000000000023 /* PitchDetector.swift */,
+				AA0000000000000000000024 /* PianoSynth.swift */,
+				AA0000000000000000000025 /* PianoKeyboardView.swift */,
+				AA0000000000000000000026 /* Models.swift */,
+				AA0000000000000000000027 /* MIDIExporter.swift */,
+				AA0000000000000000000028 /* ShareSheet.swift */,
+				AA000000000000000000002A /* Arrangement.swift */,
+				AA000000000000000000002B /* BandSynth.swift */,
+				AA000000000000000000002C /* MLPitchEngine.swift */,
+				AA000000000000000000002D /* MelodyCorrection.swift */,
+				AA000000000000000000002F /* SwiftF0Model.swift */,
+				AA0000000000000000000033 /* KeyTranspose.swift */,
+				AA0000000000000000000034 /* SongImport.swift */,
+				AA0000000000000000000035 /* SongImportView.swift */,
+				AA0000000000000000000036 /* HomeView.swift */,
+				AA0000000000000000000039 /* ChordDiagramView.swift */,
+				AA0000000000000000000038 /* ChordDetector.swift */,
+				AA0000000000000000000037 /* GuitarChords.swift */,
+				AA0000000000000000000066 /* ChordsView.swift */,
+				AA0000000000000000000067 /* HumSegmentation.swift */,
+				AA0000000000000000000029 /* Assets.xcassets */,
+				AA0000000000000000000031 /* LaunchScreen.storyboard */,
+				AA0000000000000000000030 /* Info.plist */,
+			);
+			path = HumToPiano;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000015 /* HumToPiano.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA0000000000000000000005 /* HumToPiano */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000012 /* Build configuration list for PBXNativeTarget "HumToPiano" */;
+			buildPhases = (
+				AA0000000000000000000006 /* Sources */,
+				AA0000000000000000000007 /* Frameworks */,
+				AA0000000000000000000008 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HumToPiano;
+			productName = HumToPiano;
+			productReference = AA0000000000000000000015 /* HumToPiano.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					AA0000000000000000000005 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = AA0000000000000000000009 /* Build configuration list for PBXProject "HumToPiano" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AA0000000000000000000002;
+			productRefGroup = AA0000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0000000000000000000005 /* HumToPiano */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000049 /* Assets.xcassets in Resources */,
+				AA0000000000000000000050 /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000040 /* HumToPianoApp.swift in Sources */,
+				AA0000000000000000000041 /* ContentView.swift in Sources */,
+				AA0000000000000000000042 /* AppViewModel.swift in Sources */,
+				AA0000000000000000000043 /* PitchDetector.swift in Sources */,
+				AA0000000000000000000044 /* PianoSynth.swift in Sources */,
+				AA0000000000000000000045 /* PianoKeyboardView.swift in Sources */,
+				AA0000000000000000000046 /* Models.swift in Sources */,
+				AA0000000000000000000047 /* MIDIExporter.swift in Sources */,
+				AA0000000000000000000048 /* ShareSheet.swift in Sources */,
+				AA0000000000000000000051 /* Arrangement.swift in Sources */,
+				AA0000000000000000000052 /* BandSynth.swift in Sources */,
+				AA0000000000000000000053 /* MLPitchEngine.swift in Sources */,
+				AA0000000000000000000054 /* MelodyCorrection.swift in Sources */,
+				AA0000000000000000000057 /* SwiftF0Model.swift in Sources */,
+				AA0000000000000000000058 /* KeyTranspose.swift in Sources */,
+				AA0000000000000000000059 /* SongImport.swift in Sources */,
+				AA0000000000000000000060 /* SongImportView.swift in Sources */,
+				AA0000000000000000000061 /* HomeView.swift in Sources */,
+				AA0000000000000000000064 /* ChordDiagramView.swift in Sources */,
+				AA0000000000000000000063 /* ChordDetector.swift in Sources */,
+				AA0000000000000000000062 /* GuitarChords.swift in Sources */,
+				AA0000000000000000000065 /* ChordsView.swift in Sources */,
+				AA0000000000000000000068 /* HumSegmentation.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA0000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA0000000000000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 31;
+				DEVELOPMENT_TEAM = 69W663AFG5;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HumToPiano/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 5.1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zvika.humtopiano;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 31;
+				DEVELOPMENT_TEAM = 69W663AFG5;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HumToPiano/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 5.1.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zvika.humtopiano;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA0000000000000000000009 /* Build configuration list for PBXProject "HumToPiano" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000010 /* Debug */,
+				AA0000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000000000000000000012 /* Build configuration list for PBXNativeTarget "HumToPiano" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000013 /* Debug */,
+				AA0000000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AA0000000000000000000001 /* Project object */;
+}
