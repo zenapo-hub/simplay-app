@@ -140,10 +140,13 @@ enum MelodyCorrection {
                                       excludedIDs: excludedIDs) {
             let patterned = patternCompleted(notes: relabeled,
                                              excludedIDs: excludedIDs)
+            let completed = finalRepeatPatternCompleted(
+                notes: patterned.notes, excludedIDs: excludedIDs)
             return CorrectionResult(
-                notes: patterned.notes,
+                notes: completed.notes,
                 correctedIDs: changedIDs(original: notes,
-                                         final: patterned.notes))
+                                         final: patterned.notes)
+                    .union(completed.correctedIDs))
         }
         var working = notes
         if strength == .gentle {
@@ -744,6 +747,68 @@ enum MelodyCorrection {
             correctedIDs.insert(note.id)
         }
         return CorrectionResult(notes: result, correctedIDs: correctedIDs)
+    }
+
+    /// Final-repeat pattern completion (v5.2.0, Gentle only,
+    /// marked/undoable). Honest mechanism: musical-pattern
+    /// inference, not acoustic detection. A long final note
+    /// (>= 0.70 s and >= 1.30x the median repeat-pair spacing)
+    /// in a melody with >= 3 repeat pairs and a pair immediately
+    /// before it splits into a repeat ONLY if HumRefiner measured
+    /// a sub-threshold re-attack candidate inside it
+    /// (finalRepeatCandidateOffset). The pattern decides the
+    /// count; the candidate only places the split. Without the
+    /// candidate there is no split (debug5 "Ode to Joy": E E ...
+    /// E E D with a flux 0.086 / envelope-bump 1.16 candidate
+    /// inside the final D). Both halves are marked corrected.
+    private static func finalRepeatPatternCompleted(
+        notes: [MelodyNote], excludedIDs: Set<UUID>
+    ) -> CorrectionResult {
+        guard notes.count >= 10, let last = notes.last,
+              let offset = last.finalRepeatCandidateOffset,
+              !excludedIDs.contains(last.id) else {
+            return CorrectionResult(notes: notes, correctedIDs: [])
+        }
+        var onsets: [Double] = []
+        var cursor = 0.0
+        for note in notes {
+            onsets.append(cursor)
+            cursor += note.playbackTiming(tempo: 100, nextMidi: nil).span
+        }
+        let pairIOIs = (1..<(notes.count - 1)).compactMap { i -> Double? in
+            notes[i].midi == notes[i - 1].midi
+                ? onsets[i] - onsets[i - 1] : nil
+        }
+        let prev = notes[notes.count - 2]
+        let prev2 = notes[notes.count - 3]
+        let finalDuration = last.durationSeconds
+            ?? last.durationBeats * 0.6
+        guard pairIOIs.count >= 3,
+              prev.midi == prev2.midi,
+              last.midi != prev.midi,
+              finalDuration >= 0.70,
+              finalDuration >= 1.30 * HumSegmenter.median(pairIOIs),
+              offset >= 0.30,
+              finalDuration - offset >= 0.25 else {
+            return CorrectionResult(notes: notes, correctedIDs: [])
+        }
+        var first = last
+        first.durationSeconds = offset
+        first.durationBeats = offset / 0.6
+        first.restSecondsAfter = 0
+        first.restBeatsAfter = 0
+        first.finalRepeatCandidateOffset = nil
+        var second = last
+        second.id = UUID()
+        second.durationSeconds = finalDuration - offset
+        second.durationBeats = (finalDuration - offset) / 0.6
+        second.finalRepeatCandidateOffset = nil
+        var result = Array(notes.dropLast())
+        result.append(first)
+        result.append(second)
+        return CorrectionResult(
+            notes: result,
+            correctedIDs: [first.id, second.id])
     }
 
     /// Notes whose correction the user undid manually — forced to the original.

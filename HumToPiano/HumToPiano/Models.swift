@@ -75,6 +75,11 @@ struct MelodyNote: Identifiable, Codable, Equatable, Sendable {
     var isScoop: Bool?
     /// Split/rescue-boundary note (v5.1.0); label moves +-1 only.
     var isSplitNote: Bool?
+    /// Sub-threshold re-attack candidate inside this note
+    /// (v5.2.0, final note only), seconds from its onset.
+    /// Evidence for the marked final-repeat pattern completion
+    /// in MelodyCorrection; nil otherwise and for older saves.
+    var finalRepeatCandidateOffset: Double?
 
     init(id: UUID = UUID(), midi: Int, durationBeats: Double,
          centsDeviation: Double? = nil, confidence: Double? = nil,
@@ -82,7 +87,8 @@ struct MelodyNote: Identifiable, Codable, Equatable, Sendable {
          durationSeconds: Double? = nil, restSecondsAfter: Double? = nil,
          velocity: Double? = nil, fromStepwiseOrGap: Bool? = nil,
          plateauCenter: Double? = nil, isScoop: Bool? = nil,
-         isSplitNote: Bool? = nil) {
+         isSplitNote: Bool? = nil,
+         finalRepeatCandidateOffset: Double? = nil) {
         self.id = id
         self.midi = midi
         self.durationBeats = durationBeats
@@ -96,6 +102,7 @@ struct MelodyNote: Identifiable, Codable, Equatable, Sendable {
         self.plateauCenter = plateauCenter
         self.isScoop = isScoop
         self.isSplitNote = isSplitNote
+        self.finalRepeatCandidateOffset = finalRepeatCandidateOffset
     }
 
     /// Rest after the note in beats; 0 when none was recorded.
@@ -109,6 +116,7 @@ struct MelodyNote: Identifiable, Codable, Equatable, Sendable {
         case id, midi, durationBeats, centsDeviation, confidence, restBeatsAfter
         case durationSeconds, restSecondsAfter, velocity, fromStepwiseOrGap
         case plateauCenter, isScoop, isSplitNote
+        case finalRepeatCandidateOffset
     }
 
     /// Backward-compatible decoding: melodies saved by versions 1-2
@@ -129,6 +137,7 @@ struct MelodyNote: Identifiable, Codable, Equatable, Sendable {
         plateauCenter = try container.decodeIfPresent(Double.self, forKey: .plateauCenter)
         isScoop = try container.decodeIfPresent(Bool.self, forKey: .isScoop)
         isSplitNote = try container.decodeIfPresent(Bool.self, forKey: .isSplitNote)
+        finalRepeatCandidateOffset = try container.decodeIfPresent(Double.self, forKey: .finalRepeatCandidateOffset)
     }
 
     /// Sounding length and onset-to-onset span in seconds at a tempo.

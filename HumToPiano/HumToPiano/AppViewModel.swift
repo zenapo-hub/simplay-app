@@ -654,7 +654,10 @@ final class AppViewModel: ObservableObject {
                     fromStepwiseOrGap: note.isStepwiseOrGap ? true : nil,
                     plateauCenter: note.center,
                     isScoop: note.isScoop ? true : nil,
-                    isSplitNote: note.isSplitNote ? true : nil)
+                    isSplitNote: note.isSplitNote ? true : nil,
+                    finalRepeatCandidateOffset:
+                        index == segmented.count - 1
+                        ? note.finalRepeatCandidateOffset : nil)
             }
             notes = Array(notes.prefix(recordingBaseNoteCount)) + dpNotes
             if notes.count > 200 {

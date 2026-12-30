@@ -58,6 +58,15 @@ struct SegmentedNote: Sendable {
     /// Pre-refinement segment start (v5.1.0), set before onset
     /// refinement overwrites `start` with the refined onset.
     var segmentStart: Double? = nil
+    /// Repeat-split part (v5.2.0): created by splitting a longer
+    /// segment at a re-attack. A further split inside its attack
+    /// rise needs a real envelope dip (syllable-onset guard).
+    var isRepeatSplit: Bool = false
+    /// Sub-threshold re-attack candidate inside a long final note
+    /// (v5.2.0), as seconds from this note's onset. Evidence only:
+    /// the final-repeat pattern completion in MelodyCorrection
+    /// (Gentle, marked) decides whether it becomes a repeat.
+    var finalRepeatCandidateOffset: Double? = nil
 }
 
 /// Global re-segmentation of a finished hum recording (v4.8, adaptive
@@ -725,6 +734,17 @@ enum HumRefiner {
                                        ft: ft, fp: fp, fc: fc, fr: fr)
         notes = mergeSpuriousRepeats(notes: notes, env: env,
                                      ft: ft, fp: fp, fc: fc, fr: fr)
+        // v5.2.0 stages (debug5 "Ode to Joy", validated offline:
+        // 24/24, 32/32, 34/34, 15/15 exact, synthetic unchanged):
+        // re-split merge, glide-overshoot tail rejection, and
+        // repeat-articulation dip merge, in that order.
+        notes = mergeResplitRepeats(notes: notes, env: env,
+                                    ft: ft, fp: fp, fc: fc, fr: fr)
+        notes = attachCenters(notes: notes, ft: ft, fp: fp, fc: fc, fr: fr)
+        notes = rejectGlideOvershootTail(notes: notes, env: env,
+                                         ft: ft, fp: fp, fc: fc, fr: fr)
+        notes = mergeArticulationDips(notes: notes,
+                                      ft: ft, fp: fp, fc: fc, fr: fr)
         notes = attachCenters(notes: notes, ft: ft, fp: fp, fc: fc, fr: fr)
         notes = notes.map { note in
             var copy = note
@@ -734,6 +754,8 @@ enum HumRefiner {
         notes = refineOnsets(notes: notes, env: env, ft: ft, fp: fp, fc: fc)
         notes = refineOnsets510(notes: notes, env: env,
                                 ft: ft, fp: fp, fc: fc, fr: fr)
+        notes = attachFinalRepeatCandidate(notes: notes, env: env,
+                                           ft: ft, fp: fp, fc: fc)
         return notes
     }
 
@@ -921,6 +943,7 @@ enum HumRefiner {
                     var part = segment
                     part.start = bounds[index]
                     part.end = bounds[index + 1]
+                    part.isRepeatSplit = true
                     notes.append(part)
                 }
             }
@@ -1005,7 +1028,22 @@ enum HumRefiner {
                                      - Double(segment.midi)) <= 0.7
                         && abs(HumSegmenter.median(after)
                                - Double(segment.midi)) <= 0.7
+                    // v5.2.0 syllable-onset guard: a re-attack is
+                    // dip-then-rise. If the envelope is still
+                    // rising into the candidate (pre-slope > 1.15)
+                    // with no clear dip (dip ratio > 0.75), the
+                    // candidate is the previous attack's overshoot
+                    // peak, not a new syllable (debug5 G re-split).
+                    // Same for a re-split < 0.28 s after a repeat
+                    // boundary without a dip.
+                    let metrics = envMetrics(env: env, at: t)
+                    let attackContinuation =
+                        metrics.preSlope > 1.15 && metrics.dipRatio > 0.75
+                    let resplitInAttack = segment.isRepeatSplit
+                        && t - segment.start < 0.28
+                        && metrics.dipRatio > 0.75
                     if jump >= 1.15, flux >= 0.085, stable,
+                       !attackContinuation, !resplitInAttack,
                        best == nil || flux > best!.flux {
                         best = (flux, t)
                     }
@@ -1014,8 +1052,10 @@ enum HumRefiner {
             if let best {
                 var first = segment
                 first.end = best.time
+                first.isRepeatSplit = true
                 var second = segment
                 second.start = best.time
+                second.isRepeatSplit = true
                 out.append(first)
                 out.append(second)
             } else {
@@ -2232,6 +2272,298 @@ enum HumRefiner {
             }
         }
         return out
+    }
+
+    // MARK: v5.2.0 stages (debug5 "Ode to Joy")
+
+    /// Boundary envelope metrics: jump (short-split definition),
+    /// flux peak within +-0.04 s, dip ratio (envelope minimum in
+    /// [t-0.10, t-0.016] vs peak in the 0.22 s before that dip),
+    /// and pre-slope (median envelope last 60 ms vs prior
+    /// 60-160 ms; > 1.15 means still rising into t).
+    private static func envMetrics(env: Envelope, at t: Double)
+        -> (jump: Double, flux: Double, dipRatio: Double,
+            preSlope: Double) {
+        let lo = lowerBound(env.times, t - 0.05)
+        let hi = lowerBound(env.times, t + 0.04)
+        let i = lowerBound(env.times, t)
+        var jump = 1.0
+        if lo < i, i < hi {
+            jump = (env.smoothed[lo..<hi].max() ?? 0)
+                / max(env.smoothed[lo..<i].min() ?? 0, 1e-9)
+        }
+        let flux = maxFlux(env: env, from: t - 0.04, to: t + 0.04)
+        var dipRatio = 1.0
+        let dipLo = lowerBound(env.times, t - 0.10)
+        let dipHi = lowerBound(env.times, t - 0.016)
+        if dipLo < dipHi {
+            var dipIndex = dipLo
+            for j in dipLo..<dipHi
+            where env.smoothed[j] < env.smoothed[dipIndex] {
+                dipIndex = j
+            }
+            let preLo = lowerBound(env.times, env.times[dipIndex] - 0.22)
+            let preHi = lowerBound(env.times, env.times[dipIndex] - 0.03)
+            if preLo < preHi {
+                dipRatio = env.smoothed[dipIndex]
+                    / max(env.smoothed[preLo..<preHi].max() ?? 0, 1e-9)
+            }
+        }
+        let aLo = lowerBound(env.times, t - 0.06)
+        let bLo = lowerBound(env.times, t - 0.16)
+        var preSlope = 1.0
+        if aLo < i, bLo < aLo {
+            preSlope = HumSegmenter.median(Array(env.smoothed[aLo..<i]))
+                / max(HumSegmenter.median(
+                    Array(env.smoothed[bLo..<aLo])), 1e-9)
+        }
+        return (jump, flux, dipRatio, preSlope)
+    }
+
+    /// Safety net for the syllable-onset guard: merge an adjacent
+    /// same-pitch pair whose boundary has no syllable onset
+    /// (pre-slope > 1.10 and dip ratio > 0.75), whose first part
+    /// is short (< 0.30 s, itself a repeat fragment) and whose
+    /// pitch centers agree (< 0.35 st): a mid-note re-split by
+    /// any repeat stage, not a sung repeat. True repeats have a
+    /// dip or a flat/falling envelope before the boundary.
+    private static func mergeResplitRepeats(
+        notes: [SegmentedNote], env: Envelope, ft: [Double],
+        fp: [Double], fc: [Double], fr: [Double]
+    ) -> [SegmentedNote] {
+        var out: [SegmentedNote] = []
+        var i = 0
+        while i < notes.count {
+            if i + 1 < notes.count {
+                let a = notes[i]
+                let b = notes[i + 1]
+                if a.midi == b.midi, b.start - a.end < 0.05,
+                   a.end - a.start < 0.30 {
+                    let metrics = envMetrics(env: env, at: b.start)
+                    let ca = noteCenter510(a, ft: ft, fp: fp,
+                                           fc: fc, fr: fr).center
+                    let cb = noteCenter510(b, ft: ft, fp: fp,
+                                           fc: fc, fr: fr).center
+                    if metrics.preSlope > 1.10,
+                       metrics.dipRatio > 0.75,
+                       abs(ca - cb) < 0.35 {
+                        var merged = a
+                        merged.end = b.end
+                        out.append(merged)
+                        i += 2
+                        continue
+                    }
+                }
+            }
+            out.append(notes[i])
+            i += 1
+        }
+        return out
+    }
+
+    /// Glide pass-through with overshoot: a short segment
+    /// (<= 0.40 s) one semitone from the previous note, whose
+    /// measured center duplicates the previous center (<= 0.35 st,
+    /// no distinct plateau), with no onset sign at its start,
+    /// followed by a gap (>= 0.08 s) in which pitch glides past
+    /// the next note's center by >= 1.0 st with transition
+    /// IQR >= 1.20: the segment is the previous note's tail and
+    /// the gap is the glide, not a sung note (debug5 F#3 between
+    /// G and F). The previous note extends to the next onset.
+    /// Split/rescue-origin notes are exempt.
+    private static func rejectGlideOvershootTail(
+        notes: [SegmentedNote], env: Envelope, ft: [Double],
+        fp: [Double], fc: [Double], fr: [Double]
+    ) -> [SegmentedNote] {
+        var result = notes
+        var changed = true
+        while changed {
+            changed = false
+            guard result.count >= 3 else { break }
+            for i in 1..<(result.count - 1) {
+                let prev = result[i - 1]
+                let segment = result[i]
+                let next = result[i + 1]
+                if segment.isStepwiseOrGap || segment.isSplitNote
+                    || segment.isScoop || segment.isGapRescue {
+                    continue
+                }
+                guard segment.end - segment.start <= 0.40,
+                      next.start - segment.end >= 0.08,
+                      segment.start - prev.end <= 0.05,
+                      abs(segment.midi - prev.midi) == 1,
+                      prev.midi != next.midi,
+                      (prev.midi >= segment.midi
+                        && segment.midi >= next.midi)
+                        || (prev.midi <= segment.midi
+                            && segment.midi <= next.midi)
+                else { continue }
+                let prevCenter = prev.center ?? Double(prev.midi)
+                let center = segment.center ?? Double(segment.midi)
+                let nextCenter = next.center ?? Double(next.midi)
+                guard abs(center - prevCenter) <= 0.35 else { continue }
+                let metrics = envMetrics(env: env, at: segment.start)
+                let onsetSign = (metrics.flux >= 0.05
+                                 && metrics.jump >= 1.15)
+                    || metrics.flux >= 0.10
+                guard !onsetSign else { continue }
+                var values: [Double] = []
+                for j in ft.indices
+                where ft[j] >= segment.start && ft[j] <= next.start
+                    && fc[j] > 0.5 && fr[j] > 0.012 && !fp[j].isNaN {
+                    values.append(fp[j])
+                }
+                guard values.count >= 5 else { continue }
+                let iqr = HumSegmenter.percentile(values, 75)
+                    - HumSegmenter.percentile(values, 25)
+                let transitionCenter = HumSegmenter.median(values)
+                let overshoot = next.midi < prev.midi
+                    ? nextCenter - (values.min() ?? nextCenter)
+                    : (values.max() ?? nextCenter) - nextCenter
+                guard iqr >= 1.20, overshoot >= 1.00,
+                      abs(transitionCenter - Double(segment.midi)) >= 0.50
+                else { continue }
+                var extended = prev
+                extended.end = next.start
+                result = Array(result[..<(i - 1)]) + [extended]
+                    + Array(result[(i + 1)...])
+                changed = true
+                break
+            }
+        }
+        return result
+    }
+
+    /// Repeat-articulation pitch dip: a single (non-motif) X-Y-X
+    /// where Y is one semitone below X, short (<= 0.32 s and
+    /// <= 0.55x both X durations), X centers agree (<= 0.40 st),
+    /// Y center sits >= 0.65 st below both X centers, and pitch
+    /// is V-shaped: the dip is how the repeat X-X was
+    /// articulated, not a neighbour note (debug5 E-D#-E).
+    /// Repeated chromatic motifs (debug4 F#/F), split-origin Y,
+    /// and a diatonic Y in a confident key are exempt. Merged as
+    /// X extended over Y, then X unchanged.
+    private static func mergeArticulationDips(
+        notes: [SegmentedNote], ft: [Double], fp: [Double],
+        fc: [Double], fr: [Double]
+    ) -> [SegmentedNote] {
+        guard notes.count >= 3 else { return notes }
+        let key = KeyEstimator.estimate(
+            notes: notes.map { (midi: $0.midi,
+                                duration: $0.end - $0.start) })
+        func pc(_ midi: Int) -> Int { ((midi % 12) + 12) % 12 }
+        var out: [SegmentedNote] = []
+        var i = 0
+        while i < notes.count {
+            if i > 0, i < notes.count - 1, !out.isEmpty {
+                let a = notes[i - 1]
+                let y = notes[i]
+                let b = notes[i + 1]
+                let motifCount = (1..<(notes.count - 1)).filter { j in
+                    notes[j - 1].midi == a.midi
+                        && notes[j].midi == y.midi
+                        && notes[j + 1].midi == b.midi
+                }.count
+                let diatonicY = key != nil && key!.fit >= 0.85
+                    && key!.scale.contains(pc(y.midi))
+                    && key!.scale.contains(pc(a.midi))
+                let aCenter = a.center ?? Double(a.midi)
+                let yCenter = y.center ?? Double(y.midi)
+                let bCenter = b.center ?? Double(b.midi)
+                if a.midi == b.midi, y.midi == a.midi - 1,
+                   motifCount < 2, !diatonicY,
+                   !y.isStepwiseOrGap, !y.isSplitNote,
+                   !y.isScoop, !y.isGapRescue,
+                   y.end - y.start <= 0.32,
+                   y.end - y.start <= 0.55 * min(a.end - a.start,
+                                                 b.end - b.start),
+                   abs(aCenter - bCenter) <= 0.40,
+                   min(aCenter, bCenter) - yCenter >= 0.65,
+                   y.start - a.end <= 0.05,
+                   b.start - y.end <= 0.05 {
+                    let startValues = pitchValues(
+                        ft: ft, fp: fp, fc: fc,
+                        from: y.start, to: y.start + 0.05)
+                    let endValues = pitchValues(
+                        ft: ft, fp: fp, fc: fc,
+                        from: y.end - 0.05, to: y.end)
+                    let pStart = startValues.isEmpty
+                        ? yCenter : HumSegmenter.median(startValues)
+                    let pEnd = endValues.isEmpty
+                        ? yCenter : HumSegmenter.median(endValues)
+                    if max(pStart, pEnd) - yCenter >= 0.30 {
+                        out[out.count - 1].end = y.end
+                        i += 1  // drop Y; b appended next iteration
+                        continue
+                    }
+                }
+            }
+            out.append(notes[i])
+            i += 1
+        }
+        return out
+    }
+
+    /// Measure a sub-threshold re-attack candidate inside the
+    /// final note: flux peak >= 0.075 with an envelope bump
+    /// (peak/dip >= 1.12) and stable pitch on both sides. This
+    /// is evidence only — alone it would not split a note in any
+    /// acoustic stage. MelodyCorrection's final-repeat pattern
+    /// completion (Gentle, marked) decides the count; without
+    /// this candidate there is no split.
+    private static func attachFinalRepeatCandidate(
+        notes: [SegmentedNote], env: Envelope,
+        ft: [Double], fp: [Double], fc: [Double]
+    ) -> [SegmentedNote] {
+        guard var last = notes.last else { return notes }
+        var best: (flux: Double, dipTime: Double)? = nil
+        for i in env.times.indices {
+            let t = env.times[i]
+            if t < last.start + 0.20 || t > last.end - 0.20 {
+                continue
+            }
+            let flux = maxFlux(env: env, around: i)
+            guard flux >= 0.075 else { continue }
+            let dipLo = lowerBound(env.times, t - 0.12)
+            let dipHi = lowerBound(env.times, t)
+            guard dipLo <= dipHi, dipHi < env.times.count else {
+                continue
+            }
+            var dipIndex = dipLo
+            for j in dipLo...dipHi
+            where env.smoothed[j] < env.smoothed[dipIndex] {
+                dipIndex = j
+            }
+            let dipTime = env.times[dipIndex]
+            let peakHi = lowerBound(env.times, t + 0.04)
+            guard dipIndex < peakHi else { continue }
+            let peak = env.smoothed[dipIndex..<peakHi].max() ?? 0
+            let rise = peak / max(env.smoothed[dipIndex], 1e-9)
+            guard rise >= 1.12,
+                  dipTime - last.start >= 0.30,
+                  last.end - dipTime >= 0.25 else { continue }
+            let before = pitchValues(ft: ft, fp: fp, fc: fc,
+                                     from: dipTime - 0.12,
+                                     to: dipTime - 0.02)
+            let after = pitchValues(ft: ft, fp: fp, fc: fc,
+                                    from: dipTime + 0.02,
+                                    to: dipTime + 0.14)
+            guard !before.isEmpty, !after.isEmpty,
+                  abs(HumSegmenter.median(before)
+                      - Double(last.midi)) <= 0.7,
+                  abs(HumSegmenter.median(after)
+                      - Double(last.midi)) <= 0.7 else { continue }
+            if best == nil || flux > best!.flux {
+                best = (flux, dipTime)
+            }
+        }
+        if let best {
+            last.finalRepeatCandidateOffset = best.dipTime - last.start
+            var out = notes
+            out[out.count - 1] = last
+            return out
+        }
+        return notes
     }
 
     // MARK: Helpers

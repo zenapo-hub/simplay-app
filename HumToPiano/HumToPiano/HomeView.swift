@@ -91,7 +91,7 @@ struct HomeView: View {
     /// Marketing version from the bundle, so the footer label
     /// updates itself every release.
     private var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "5.1.1"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "5.2.0"
     }
 
     private var entryButtons: some View {
